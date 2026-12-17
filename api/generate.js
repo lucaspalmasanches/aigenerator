@@ -70,8 +70,13 @@ export default {
             return json({ error: "Muitos pedidos agora. Tente de novo em alguns segundos." }, 429)
         }
         if (!groqResponse.ok) {
-            console.error("Erro da Groq:", groqResponse.status, await groqResponse.text())
-            return json({ error: "A IA não respondeu como esperado. Tente novamente." }, 502)
+            const detail = await groqResponse.json().catch(() => null)
+            console.error("Erro da Groq:", groqResponse.status, detail)
+            const groqCode = detail?.error?.code ?? null
+            if (groqResponse.status === 401) {
+                return json({ error: "A chave da Groq foi recusada. Confira a variável GROQ_API_KEY na Vercel.", groqStatus: 401, groqCode }, 502)
+            }
+            return json({ error: "A IA não respondeu como esperado. Tente novamente.", groqStatus: groqResponse.status, groqCode }, 502)
         }
 
         const data = await groqResponse.json()
