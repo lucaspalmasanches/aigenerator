@@ -1,5 +1,7 @@
 # CSS Generator with AI
 
+**Live demo:** https://aigenerator-kz3q.vercel.app
+
 Describe an element in plain words ("a blue ball bouncing") and get the HTML and CSS for it, with a live preview. The interface is in Brazilian Portuguese. It started as a DevClub lesson, which I extended with a serverless back end so the API key never reaches the browser.
 
 <p align="center">
@@ -32,8 +34,8 @@ HTML, CSS and JavaScript on the front end; a Vercel Function (Node.js, Web `Requ
 You need Node.js and a free API key from [Groq](https://console.groq.com/keys).
 
 ```bash
-git clone https://github.com/lucaspalmasanches/AI-Generator.git
-cd AI-Generator
+git clone https://github.com/lucaspalmasanches/aigenerator.git
+cd aigenerator
 ```
 
 Create a `.env` file in the project folder with one line, `GROQ_API_KEY=your_key_here`, then run:
