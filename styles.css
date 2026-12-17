@@ -100,3 +100,34 @@ button:disabled {
     min-height: 1.2em;
     color: #f87171;
 }
+
+@media (max-width: 768px) {
+    body {
+        padding: 24px 16px;
+    }
+
+    h1 {
+        font-size: 30px;
+        text-align: center;
+    }
+
+    body > p {
+        text-align: center;
+    }
+
+    .resultado {
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .resultado > div {
+        width: 100%;
+        max-width: 450px;
+    }
+
+    .bloco-codigo,
+    .resultado-codigo {
+        margin: 10px 0;
+    }
+}
