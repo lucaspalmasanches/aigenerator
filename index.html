@@ -26,6 +26,8 @@
 
     <button class="botao-gerar">Gerar Código</button>
 
+    <p class="mensagem" role="status" aria-live="polite"></p>
+
     <div class="resultado">
 
         <div>
@@ -35,14 +37,13 @@
 
         <div>
             <h2>Preview</h2>
-            <iframe class="resultado-codigo"></iframe>
+            <!-- sandbox sem allow-scripts: o código gerado pela IA só pode usar HTML e CSS -->
+            <iframe class="resultado-codigo" sandbox title="Preview do código gerado"></iframe>
         </div>
 
     </div>
+
+    <script src="scripts.js"></script>
 </body>
-
-<script src="scripts.js">
-
-</script>
 
 </html>
