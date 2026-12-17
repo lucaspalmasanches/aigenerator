@@ -1,37 +1,47 @@
-let botao = document.querySelector(".botao-gerar")
-let endereco = "https://api.groq.com/openai/v1/chat/completions"
+const botao = document.querySelector(".botao-gerar")
+const caixaTexto = document.querySelector(".caixa-texto")
+const blocoCodigo = document.querySelector(".bloco-codigo")
+const resultadoCodigo = document.querySelector(".resultado-codigo")
+const mensagem = document.querySelector(".mensagem")
 
+// O navegador não fala direto com a Groq: ele chama a função /api/generate (Vercel),
+// que guarda a chave da API no servidor e devolve só o código gerado.
 async function gerarCodigo() {
+    const textoUsuario = caixaTexto.value.trim()
+    if (!textoUsuario) {
+        mostrarMensagem("Descreva o que você quer gerar.")
+        return
+    }
 
-    let blocoCodigo = document.querySelector(".bloco-codigo")
-    let resultadoCodigo = document.querySelector(".resultado-codigo")
-    let textoUsuario = document.querySelector(".caixa-texto").value
+    botao.disabled = true
+    botao.textContent = "Gerando..."
+    mostrarMensagem("")
 
-    let resposta = await fetch(endereco, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": process.env.GROQ_API_KEY,
-        },
-        body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
-            messages: [
-                {
-                    role: "system",
-                    content: "Você é um gerador de código HTML e CSS. Responda somente com código puro. Nunca use crases, markdown ou explicações. Formato: primeiro <style> com CSS, depois o HTML. Siga exatamente o que o usuário pedir. Se pedir algo quicando, use translateY no @keyframes. Se pedir algo girando, use rotate."
-                },
-                {
-                    role: "user",
-                    content: textoUsuario
-                }
-            ]
+    try {
+        const resposta = await fetch("/api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: textoUsuario }),
         })
-    })
-    let dados = await resposta.json()
-    let resultado = dados.choices[0].message.content
+        const dados = await resposta.json().catch(() => ({}))
 
-    blocoCodigo.textContent = resultado
-    resultadoCodigo.srcdoc = resultado
+        if (!resposta.ok) {
+            throw new Error(dados.error || "Algo deu errado. Tente novamente.")
+        }
+
+        blocoCodigo.textContent = dados.code
+        resultadoCodigo.srcdoc = dados.code
+    } catch (erro) {
+        const semConexao = erro instanceof TypeError
+        mostrarMensagem(semConexao ? "Falha de conexão. Verifique sua internet e tente novamente." : erro.message)
+    } finally {
+        botao.disabled = false
+        botao.textContent = "Gerar Código"
+    }
+}
+
+function mostrarMensagem(texto) {
+    mensagem.textContent = texto
 }
 
 botao.addEventListener("click", gerarCodigo)
